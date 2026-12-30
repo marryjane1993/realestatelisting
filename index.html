@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marry Jane Real Estate Property | Davao City</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-sm">MJ</span>
+        <div>
+          <p class="font-bold text-slate-900 leading-tight text-sm sm:text-base">Marry Jane Real Estate Property</p>
+          <p class="text-[11px] text-slate-500">Davao City, Philippines</p>
+        </div>
+      </a>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        <a href="#listings" class="hover:text-emerald-600 transition">Listings</a>
+        <a href="#about" class="hover:text-emerald-600 transition">About</a>
+        <a href="#contact" class="px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition">Inquire Now</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="top" class="relative bg-slate-900 text-white overflow-hidden">
+    <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1600')] bg-cover bg-center opacity-25"></div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
+      <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold mb-4">
+        Trusted Davao City Properties
+      </span>
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight max-w-2xl leading-tight">
+        Find Your Next Home or Investment in Davao City
+      </h1>
+      <p class="mt-4 text-slate-300 max-w-xl text-base sm:text-lg">
+        Browse verified Houses & Lots, Condos, Rentals, and Commercial properties updated live.
+      </p>
+
+      <!-- Search Bar -->
+      <div class="mt-8 max-w-2xl bg-white rounded-2xl p-2 shadow-xl flex flex-col sm:flex-row gap-2">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Search by location, title, or keyword (e.g. Maa, Lanang, 3BR)..."
+          class="flex-1 px-4 py-3 text-sm text-slate-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        />
+        <a href="#listings" class="px-6 py-3 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition text-center">
+          Search Properties
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Listings Section -->
+  <section id="listings" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Featured Properties</h2>
+        <p id="propertyCount" class="text-sm text-slate-500 mt-1">Loading live listings...</p>
+      </div>
+      <!-- Category Filters -->
+      <div id="categoryFilters" class="flex flex-wrap gap-2">
+        <button data-category="All" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-emerald-600 text-white transition">All</button>
+        <button data-category="House & Lot" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-white border border-slate-200 text-slate-700 hover:border-emerald-500 transition">House & Lot</button>
+        <button data-category="Condo" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-white border border-slate-200 text-slate-700 hover:border-emerald-500 transition">Condo</button>
+        <button data-category="Rental" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-white border border-slate-200 text-slate-700 hover:border-emerald-500 transition">Rental</button>
+        <button data-category="Commercial" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-white border border-slate-200 text-slate-700 hover:border-emerald-500 transition">Commercial</button>
+      </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingState" class="py-16 text-center">
+      <div class="inline-block w-8 h-8 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
+      <p class="mt-3 text-sm text-slate-500">Fetching the latest listings from Google Sheets...</p>
+    </div>
+
+    <!-- Error State -->
+    <div id="errorState" class="hidden py-12 px-6 bg-red-50 border border-red-200 rounded-2xl text-center">
+      <p class="text-red-700 font-semibold">Unable to load live listings right now.</p>
+      <p class="text-red-600 text-sm mt-1">Please check that your Google Sheet is published to the web as CSV and try refreshing the page.</p>
+    </div>
+
+    <!-- Property Grid -->
+    <div id="propertyGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+    <!-- Empty Search State -->
+    <div id="emptyState" class="hidden py-16 text-center bg-white border border-slate-200 rounded-2xl">
+      <p class="text-slate-700 font-semibold">No properties match your search.</p>
+      <p class="text-slate-500 text-sm mt-1">Try clearing your search or selecting "All" categories.</p>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="bg-white border-y border-slate-200 py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-8 items-center">
+      <div class="md:col-span-2">
+        <h2 class="text-2xl font-bold text-slate-900">Why Choose Marry Jane Real Estate Property?</h2>
+        <p class="mt-3 text-slate-600 leading-relaxed">
+          Whether you are buying your first family home, looking for a ready-for-occupancy condo, searching for a convenient rental, or investing in commercial real estate in Davao City, we provide transparent listings and guided assistance from viewing to turnover.
+        </p>
+      </div>
+      <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-6">
+        <p class="text-sm font-semibold text-emerald-800">Coverage Areas</p>
+        <p class="text-sm text-emerald-700 mt-1">Around Davao City</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact / Inquiry Section -->
+  <section id="contact" class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-10">
+      <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Send an Inquiry</h2>
+      <p class="text-sm text-slate-500 mt-1">Interested in a property or want to schedule a site tripping? Leave a message below or chat with us directly on Messenger.</p>
+
+      <form id="inquiryForm" class="mt-6 space-y-4">
+        <!-- Honeypot anti-spam field -->
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" />
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+            <input id="inquiryName" type="text" required placeholder="Juan Dela Cruz" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone / Email</label>
+            <input id="inquiryContact" type="text" required placeholder="09XX XXX XXXX or email" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Property of Interest</label>
+          <input id="inquiryProperty" type="text" placeholder="e.g. Modern 3BR House & Lot" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Message</label>
+          <textarea id="inquiryMessage" rows="4" required placeholder="Let us know your preferred viewing schedule or questions..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+        <button id="submitInquiryBtn" type="submit" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition">
+          Submit Inquiry
+        </button>
+      </form>
+
+      <div id="formSuccess" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium">
+        Thank you! Your inquiry has been logged and sent. We will contact you shortly.
+      </div>
+      <div id="formError" class="hidden mt-4 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
+        Could not send your inquiry right now. Please try again or use Chat on Messenger.
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 py-8 text-center text-sm">
+    <p>&copy; <span id="year"></span> Marry Jane Real Estate Property • Davao City, Philippines</p>
+  </footer>
+
+  <!-- Property Details Modal with Slideshow & Messenger -->
+  <div id="propertyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="relative bg-slate-900 rounded-t-3xl overflow-hidden">
+        <img id="modalImage" src="" alt="" onerror="this.src='https://placehold.co/800x500?text=No+Image'" class="w-full h-64 sm:h-80 object-cover bg-slate-200 transition-opacity duration-200" />
+        <button id="prevSlideBtn" class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-slate-800 font-bold hover:bg-white shadow flex items-center justify-center">&#10094;</button>
+        <button id="nextSlideBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-slate-800 font-bold hover:bg-white shadow flex items-center justify-center">&#10095;</button>
+        <button id="closeModal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 text-slate-800 font-bold hover:bg-white shadow">&times;</button>
+        <span id="modalStatus" class="absolute bottom-4 left-4 px-3 py-1 rounded-full text-xs font-semibold"></span>
+        <span id="slideCounter" class="hidden absolute bottom-4 right-4 px-2.5 py-1 rounded-full bg-black/60 text-white text-xs font-medium"></span>
+      </div>
+      <div id="modalThumbnails" class="hidden flex gap-2 p-3 bg-slate-100 overflow-x-auto border-b border-slate-200"></div>
+      <div class="p-6">
+        <p id="modalCategory" class="text-xs font-semibold uppercase tracking-wider text-emerald-600"></p>
+        <h3 id="modalTitle" class="text-2xl font-bold text-slate-900 mt-1"></h3>
+        <p id="modalLocation" class="text-sm text-slate-500 mt-1"></p>
+        <p id="modalPrice" class="text-2xl font-extrabold text-emerald-700 mt-3"></p>
+        <div id="modalSpecs" class="flex flex-wrap gap-4 mt-4 pt-4 border-t border-slate-100 text-sm text-slate-700"></div>
+        <p id="modalDescription" class="mt-4 text-slate-600 text-sm leading-relaxed"></p>
+        <div class="mt-6 grid sm:grid-cols-2 gap-3">
+          <button id="modalInquireBtn" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition">Send Inquiry Form</button>
+          <a id="modalMessengerBtn" href="https://m.me/YOUR_PAGE_USERNAME" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 transition flex items-center justify-center gap-2">
+            Chat on Messenger
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Facebook Messenger Button -->
+  <a href="https://m.me/YOUR_PAGE_USERNAME" target="_blank" rel="noopener noreferrer" title="Chat with us on Messenger" class="fixed bottom-6 right-6 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-blue-600 text-white font-semibold text-sm shadow-lg hover:bg-blue-700 transition">
+    <span class="hidden sm:inline">Chat on Messenger</span>
+  </a>
+
+  <script>
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTB0j6JbkV_KKyz45gzgjN8snJQKvYZTrTQC6kBil_SnoYzC0fOCHhqVEVhscSbyFen4vRA-bttp3Jf/pub?gid=0&single=true&output=csv";
+    const APPS_SCRIPT_WEB_APP_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
+    const MESSENGER_USERNAME = "YOUR_PAGE_USERNAME";
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    let allProperties = [];
+    let activeCategory = "All";
+    let currentSlides = [];
+    let currentSlideIndex = 0;
+
+    function parseCSV(csvText) {
+      const rows = [];
+      let current = "", inQuotes = false, row = [];
+      for (let i = 0; i < csvText.length; i++) {
+        const char = csvText[i], next = csvText[i + 1];
+        if (char === '"' && inQuotes && next === '"') { current += '"'; i++; }
+        else if (char === '"') { inQuotes = !inQuotes; }
+        else if (char === ',' && !inQuotes) { row.push(current.trim()); current = ""; }
+        else if ((char === '\n' || char === '\r') && !inQuotes) {
+          if (char === '\r' && next === '\n') i++;
+          row.push(current.trim());
+          if (row.some(cell => cell !== "")) rows.push(row);
+          row = []; current = "";
+        } else { current += char; }
+      }
+      if (current || row.length) { row.push(current.trim()); rows.push(row); }
+      return rows;
+    }
+
+    function formatPrice(price, category) {
+      const formatted = "₱" + Number(price || 0).toLocaleString("en-PH");
+      return category === "Rental" ? formatted + " / mo" : formatted;
+    }
+
+    function statusBadgeClass(status) {
+      const s = (status || "").toLowerCase();
+      if (s === "available") return "bg-emerald-100 text-emerald-800";
+      if (s === "reserved") return "bg-amber-100 text-amber-800";
+      if (s === "sold") return "bg-slate-200 text-slate-700";
+      return "bg-slate-100 text-slate-700";
+    }
+
+    function updateModalSlide() {
+      if (!currentSlides.length) return;
+      document.getElementById("modalImage").src = currentSlides[currentSlideIndex];
+      const hasMultiple = currentSlides.length > 1;
+      document.getElementById("prevSlideBtn").classList.toggle("hidden", !hasMultiple);
+      document.getElementById("nextSlideBtn").classList.toggle("hidden", !hasMultiple);
+      const counter = document.getElementById("slideCounter");
+      counter.classList.toggle("hidden", !hasMultiple);
+      counter.textContent = `${currentSlideIndex + 1} / ${currentSlides.length}`;
+      const thumbContainer = document.getElementById("modalThumbnails");
+      thumbContainer.classList.toggle("hidden", !hasMultiple);
+      if (hasMultiple) {
+        thumbContainer.innerHTML = currentSlides.map((url, idx) => `
+          <img src="${url}" onerror="this.src='https://placehold.co/160x120?text=No+Image'" onclick="currentSlideIndex=${idx}; updateModalSlide();" class="w-16 h-12 object-cover rounded-lg cursor-pointer border-2 transition flex-shrink-0 ${idx === currentSlideIndex ? 'border-emerald-600 opacity-100' : 'border-transparent opacity-60 hover:opacity-100'}" />
+        `).join("");
+      }
+    }
+
+    document.getElementById("prevSlideBtn").addEventListener("click", () => {
+      currentSlideIndex = (currentSlideIndex - 1 + currentSlides.length) % currentSlides.length;
+      updateModalSlide();
+    });
+    document.getElementById("nextSlideBtn").addEventListener("click", () => {
+      currentSlideIndex = (currentSlideIndex + 1) % currentSlides.length;
+      updateModalSlide();
+    });
+
+    function renderProperties() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = allProperties.filter(p => {
+        const matchesCat = activeCategory === "All" || p.category === activeCategory;
+        const matchesQuery = !query ||
+          p.title.toLowerCase().includes(query) ||
+          p.location.toLowerCase().includes(query) ||
+          p.description.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+      const grid = document.getElementById("propertyGrid");
+      const empty = document.getElementById("emptyState");
+      document.getElementById("propertyCount").textContent = `${filtered.length} propert${filtered.length === 1 ? "y" : "ies"} available`;
+      if (filtered.length === 0) {
+        grid.classList.add("hidden");
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+      grid.classList.remove("hidden");
+      grid.innerHTML = filtered.map(p => {
+        const specs = [];
+        if (p.beds > 0) specs.push(`${p.beds} Beds`);
+        if (p.baths > 0) specs.push(`${p.baths} Baths`);
+        if (p.area > 0) specs.push(`${p.area} sqm`);
+        const photoCount = [p.image, ...p.gallery].filter(Boolean).length;
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+            <div class="relative h-52 bg-slate-200">
+              <img src="${p.image || 'https://placehold.co/800x500?text=No+Image'}" alt="${p.title}" onerror="this.src='https://placehold.co/800x500?text=No+Image'" class="w-full h-full object-cover" />
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-semibold ${statusBadgeClass(p.status)}">${p.status}</span>
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-semibold bg-white/90 text-slate-800">${p.category}</span>
+              ${photoCount > 1 ? `<span class="absolute bottom-3 right-3 px-2 py-0.5 rounded-full bg-black/60 text-white text-[11px] font-medium">${photoCount} photos</span>` : ""}
+            </div>
+            <div class="p-5 flex-1 flex flex-col">
+              <h3 class="font-bold text-slate-900 text-lg leading-snug">${p.title}</h3>
+              <p class="text-xs text-slate-500 mt-1">${p.location}</p>
+              <p class="text-xl font-extrabold text-emerald-700 mt-3">${formatPrice(p.price, p.category)}</p>
+              <p class="text-xs text-slate-600 mt-2">${specs.join(" • ")}</p>
+              <button onclick="openModal(${p.id})" class="mt-auto pt-4 w-full">
+                <span class="block w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-emerald-600 transition">View Details</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openModal(id) {
+      const p = allProperties.find(item => item.id === id);
+      if (!p) return;
+      currentSlides = [p.image, ...p.gallery].filter(Boolean);
+      if (!currentSlides.length) currentSlides = ["https://placehold.co/800x500?text=No+Image"];
+      currentSlideIndex = 0;
+      updateModalSlide();
+      document.getElementById("modalCategory").textContent = p.category;
+      document.getElementById("modalTitle").textContent = p.title;
+      document.getElementById("modalLocation").textContent = p.location;
+      document.getElementById("modalPrice").textContent = formatPrice(p.price, p.category);
+      document.getElementById("modalDescription").textContent = p.description;
+      const statusEl = document.getElementById("modalStatus");
+      statusEl.textContent = p.status;
+      statusEl.className = `absolute bottom-4 left-4 px-3 py-1 rounded-full text-xs font-semibold ${statusBadgeClass(p.status)}`;
+      const specs = [];
+      if (p.beds > 0) specs.push(`<span><strong>${p.beds}</strong> Beds</span>`);
+      if (p.baths > 0) specs.push(`<span><strong>${p.baths}</strong> Baths</span>`);
+      if (p.area > 0) specs.push(`<span><strong>${p.area}</strong> sqm</span>`);
+      document.getElementById("modalSpecs").innerHTML = specs.join("");
+      const message = encodeURIComponent(`Hi Marry Jane Real Estate Property! I'm interested in: ${p.title} (${formatPrice(p.price, p.category)}) in ${p.location}. Is this still available?`);
+      document.getElementById("modalMessengerBtn").href = `https://m.me/${MESSENGER_USERNAME}?text=${message}`;
+      document.getElementById("modalInquireBtn").onclick = () => {
+        document.getElementById("propertyModal").classList.add("hidden");
+        document.getElementById("inquiryProperty").value = p.title;
+        document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
+      };
+      document.getElementById("propertyModal").classList.remove("hidden");
+    }
+
+    document.getElementById("closeModal").addEventListener("click", () => document.getElementById("propertyModal").classList.add("hidden"));
+    document.getElementById("propertyModal").addEventListener("click", (e) => { if (e.target.id === "propertyModal") e.target.classList.add("hidden"); });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => {
+          b.className = "filter-btn px-4 py-2 rounded-full text-sm font-medium bg-white border border-slate-200 text-slate-700 hover:border-emerald-500 transition";
+        });
+        btn.className = "filter-btn px-4 py-2 rounded-full text-sm font-medium bg-emerald-600 text-white transition";
+        activeCategory = btn.dataset.category;
+        renderProperties();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderProperties);
+
+    document.getElementById("inquiryForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      if (form.website.value) return; // honeypot triggered
+
+      const btn = document.getElementById("submitInquiryBtn");
+      const successEl = document.getElementById("formSuccess");
+      const errorEl = document.getElementById("formError");
+      successEl.classList.add("hidden");
+      errorEl.classList.add("hidden");
+
+      const payload = {
+        fullName: document.getElementById("inquiryName").value.trim(),
+        contact: document.getElementById("inquiryContact").value.trim(),
+        property: document.getElementById("inquiryProperty").value.trim(),
+        message: document.getElementById("inquiryMessage").value.trim()
+      };
+
+      if (!APPS_SCRIPT_WEB_APP_URL.startsWith("http")) {
+        errorEl.textContent = "Inquiry endpoint is not configured yet. Please use Chat on Messenger.";
+        errorEl.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Sending...";
+      try {
+        await fetch(APPS_SCRIPT_WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        form.reset();
+        successEl.classList.remove("hidden");
+      } catch (err) {
+        console.error("Inquiry submit failed:", err);
+        errorEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit Inquiry";
+      }
+    });
+
+    async function loadListingsFromSheet() {
+      try {
+        const res = await fetch(SHEET_CSV_URL);
+        if (!res.ok) throw new Error("Network response was not ok");
+        const csvText = await res.text();
+        const rows = parseCSV(csvText);
+        const headers = rows[0];
+        allProperties = rows.slice(1).map((row, idx) => {
+          const item = {};
+          headers.forEach((h, i) => item[h.trim()] = row[i] || "");
+          return {
+            id: Number(item.ID) || idx + 1,
+            title: item.Title,
+            category: item.Category,
+            status: item.Status || "Available",
+            price: Number((item.Price || "0").replace(/[^0-9.-]+/g, "")),
+            location: item.Location,
+            beds: Number(item.Beds) || 0,
+            baths: Number(item.Baths) || 0,
+            area: Number(item.Area_SQM) || 0,
+            image: (item.Image_URL || "").trim(),
+            gallery: (item.Gallery_URLs || "").split(/[\n,;]+/).map(u => u.trim()).filter(Boolean),
+            description: item.Description
+          };
+        });
+        document.getElementById("loadingState").classList.add("hidden");
+        renderProperties();
+      } catch (err) {
+        console.error("Failed to load Google Sheet listings:", err);
+        document.getElementById("loadingState").classList.add("hidden");
+        document.getElementById("errorState").classList.remove("hidden");
+      }
+    }
+
+    loadListingsFromSheet();
+  </script>
+</body>
+</html>
