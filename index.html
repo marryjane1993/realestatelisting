@@ -379,7 +379,7 @@
         message: document.getElementById("inquiryMessage").value.trim()
       };
 
-      if (!APPS_SCRIPT_WEB_APP_URL.startsWith("http")) {
+      if (!APPS_SCRIPT_WEB_APP_URL.startsWith("https://script.google.com/macros/s/AKfycbw6Ft0Ml70zXCa_E2HGfkRoOdiMtUBFQtG6_s1mHom-wgImjlpK4zTiWQ1qeWp67cAh3Q/exec")) {
         errorEl.textContent = "Inquiry endpoint is not configured yet. Please use Chat on Messenger.";
         errorEl.classList.remove("hidden");
         return;
