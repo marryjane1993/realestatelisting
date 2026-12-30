@@ -111,7 +111,7 @@
       </div>
       <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-6">
         <p class="text-sm font-semibold text-emerald-800">Coverage Areas</p>
-        <p class="text-sm text-emerald-700 mt-1">Around Davao City</p>
+        <p class="text-sm text-emerald-700 mt-1">Maa • Bajada • Ecoland • Lanang • Matina • Tugbok • Buhangin</p>
       </div>
     </div>
   </section>
@@ -184,6 +184,9 @@
         <div class="mt-6 grid sm:grid-cols-2 gap-3">
           <button id="modalInquireBtn" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition">Send Inquiry Form</button>
           <a id="modalMessengerBtn" href="https://m.me/emjae2o" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+              <path d="M12 2C6.48 2 2 6.14 2 11.24c0 2.91 1.45 5.5 3.72 7.2V22l3.4-1.87c.9.25 1.88.39 2.88.39 5.52 0 10-4.14 10-9.24S17.52 2 12 2zm1.07 12.44l-2.55-2.72-4.98 2.72 5.48-5.82 2.61 2.72 4.92-2.72-5.48 5.82z"/>
+            </svg>
             Chat on Messenger
           </a>
         </div>
@@ -192,13 +195,23 @@
   </div>
 
   <!-- Floating Facebook Messenger Button -->
-  <a href="https://m.me/emjae2o" target="_blank" rel="noopener noreferrer" title="Chat with us on Messenger" class="fixed bottom-6 right-6 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-blue-600 text-white font-semibold text-sm shadow-lg hover:bg-blue-700 transition">
+  <a
+    id="floatingMessengerBtn"
+    href="https://m.me/emjae2o"
+    target="_blank"
+    rel="noopener noreferrer"
+    title="Chat with us on Messenger"
+    class="fixed bottom-6 right-6 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-blue-600 text-white font-semibold text-sm shadow-lg hover:bg-blue-700 transition"
+  >
+    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+      <path d="M12 2C6.48 2 2 6.14 2 11.24c0 2.91 1.45 5.5 3.72 7.2V22l3.4-1.87c.9.25 1.88.39 2.88.39 5.52 0 10-4.14 10-9.24S17.52 2 12 2zm1.07 12.44l-2.55-2.72-4.98 2.72 5.48-5.82 2.61 2.72 4.92-2.72-5.48 5.82z"/>
+    </svg>
     <span class="hidden sm:inline">Chat on Messenger</span>
   </a>
 
   <script>
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTB0j6JbkV_KKyz45gzgjN8snJQKvYZTrTQC6kBil_SnoYzC0fOCHhqVEVhscSbyFen4vRA-bttp3Jf/pub?gid=0&single=true&output=csv";
-    const APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby5y8AZysqva8fa7wxFJOPpU86oWm7RXYZ3Yyr5vof35t_iMX8YApcIsyVy_0-WSOfLIg/exec";
+    const APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw6Ft0Ml70zXCa_E2HGfkRoOdiMtUBFQtG6_s1mHom-wgImjlpK4zTiWQ1qeWp67cAh3Q/exec";
     const MESSENGER_USERNAME = "emjae2o";
 
     document.getElementById("year").textContent = new Date().getFullYear();
@@ -207,6 +220,37 @@
     let activeCategory = "All";
     let currentSlides = [];
     let currentSlideIndex = 0;
+
+    function normalizeDriveImageUrl(url) {
+      const trimmed = (url || "").trim();
+      if (!trimmed) return "";
+      const fileMatch = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      const queryMatch = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      const fileId = (fileMatch && fileMatch[1]) || (queryMatch && queryMatch[1]);
+      return fileId ? `https://lh3.googleusercontent.com/d/${fileId}` : trimmed;
+    }
+
+    function copyAndOpenMessenger(text, url) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      const toast = document.createElement("div");
+      toast.textContent = "Inquiry message copied! Paste it in Messenger.";
+      toast.className = "fixed bottom-20 right-6 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg";
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3500);
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    // Floating Messenger button with default pre-filled + auto-copy message
+    const defaultMsg = "Hi Marry Jane Real Estate Property! I'd like to inquire about your available properties in Davao City.";
+    const defaultMessengerUrl = `https://m.me/${MESSENGER_USERNAME}?text=${encodeURIComponent(defaultMsg)}`;
+    const floatingBtn = document.getElementById("floatingMessengerBtn");
+    floatingBtn.href = defaultMessengerUrl;
+    floatingBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      copyAndOpenMessenger(defaultMsg, defaultMessengerUrl);
+    });
 
     function parseCSV(csvText) {
       const rows = [];
@@ -335,8 +379,16 @@
       if (p.baths > 0) specs.push(`<span><strong>${p.baths}</strong> Baths</span>`);
       if (p.area > 0) specs.push(`<span><strong>${p.area}</strong> sqm</span>`);
       document.getElementById("modalSpecs").innerHTML = specs.join("");
-      const message = encodeURIComponent(`Hi Marry Jane Real Estate Property! I'm interested in: ${p.title} (${formatPrice(p.price, p.category)}) in ${p.location}. Is this still available?`);
-      document.getElementById("modalMessengerBtn").href = `https://m.me/${MESSENGER_USERNAME}?text=${message}`;
+
+      const plainMessage = `Hi Marry Jane Real Estate Property! I'm interested in: ${p.title} (${formatPrice(p.price, p.category)}) in ${p.location}. Is this still available?`;
+      const messengerUrl = `https://m.me/${MESSENGER_USERNAME}?text=${encodeURIComponent(plainMessage)}`;
+      const msgBtn = document.getElementById("modalMessengerBtn");
+      msgBtn.href = messengerUrl;
+      msgBtn.onclick = (e) => {
+        e.preventDefault();
+        copyAndOpenMessenger(plainMessage, messengerUrl);
+      };
+
       document.getElementById("modalInquireBtn").onclick = () => {
         document.getElementById("propertyModal").classList.add("hidden");
         document.getElementById("inquiryProperty").value = p.title;
@@ -379,12 +431,6 @@
         message: document.getElementById("inquiryMessage").value.trim()
       };
 
-      if (!APPS_SCRIPT_WEB_APP_URL.startsWith("http")) {
-        errorEl.textContent = "Inquiry endpoint is not configured yet. Please use Chat on Messenger.";
-        errorEl.classList.remove("hidden");
-        return;
-      }
-
       btn.disabled = true;
       btn.textContent = "Sending...";
       try {
@@ -425,8 +471,11 @@
             beds: Number(item.Beds) || 0,
             baths: Number(item.Baths) || 0,
             area: Number(item.Area_SQM) || 0,
-            image: (item.Image_URL || "").trim(),
-            gallery: (item.Gallery_URLs || "").split(/[\n,;]+/).map(u => u.trim()).filter(Boolean),
+            image: normalizeDriveImageUrl(item.Image_URL),
+            gallery: (item.Gallery_URLs || "")
+              .split(/[\n,;]+/)
+              .map(u => normalizeDriveImageUrl(u))
+              .filter(Boolean),
             description: item.Description
           };
         });
