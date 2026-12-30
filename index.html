@@ -198,8 +198,8 @@
 
   <script>
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTB0j6JbkV_KKyz45gzgjN8snJQKvYZTrTQC6kBil_SnoYzC0fOCHhqVEVhscSbyFen4vRA-bttp3Jf/pub?gid=0&single=true&output=csv";
-    const APPS_SCRIPT_WEB_APP_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
-    const MESSENGER_USERNAME = "YOUR_PAGE_USERNAME";
+    const APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw6Ft0Ml70zXCa_E2HGfkRoOdiMtUBFQtG6_s1mHom-wgImjlpK4zTiWQ1qeWp67cAh3Q/exec";
+    const MESSENGER_USERNAME = "emjae2o";
 
     document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -379,7 +379,7 @@
         message: document.getElementById("inquiryMessage").value.trim()
       };
 
-      if (!APPS_SCRIPT_WEB_APP_URL.startsWith("https://script.google.com/macros/s/AKfycbw6Ft0Ml70zXCa_E2HGfkRoOdiMtUBFQtG6_s1mHom-wgImjlpK4zTiWQ1qeWp67cAh3Q/exec")) {
+      if (!APPS_SCRIPT_WEB_APP_URL.startsWith("http")) {
         errorEl.textContent = "Inquiry endpoint is not configured yet. Please use Chat on Messenger.";
         errorEl.classList.remove("hidden");
         return;
