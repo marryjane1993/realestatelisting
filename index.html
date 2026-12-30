@@ -51,6 +51,7 @@
         <input
           id="searchInput"
           type="text"
+          maxlength="120"
           placeholder="Search by location, title, or keyword (e.g. Maa, Lanang, 3BR)..."
           class="flex-1 px-4 py-3 text-sm text-slate-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
         />
@@ -128,20 +129,20 @@
         <div class="grid sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
-            <input id="inquiryName" type="text" required placeholder="Juan Dela Cruz" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input id="inquiryName" type="text" required maxlength="120" placeholder="Juan Dela Cruz" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Phone / Email</label>
-            <input id="inquiryContact" type="text" required placeholder="09XX XXX XXXX or email" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input id="inquiryContact" type="text" required maxlength="120" placeholder="09XX XXX XXXX or email" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Property of Interest</label>
-          <input id="inquiryProperty" type="text" placeholder="e.g. Modern 3BR House & Lot" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="inquiryProperty" type="text" maxlength="180" placeholder="e.g. Modern 3BR House & Lot" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Message</label>
-          <textarea id="inquiryMessage" rows="4" required placeholder="Let us know your preferred viewing schedule or questions..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+          <textarea id="inquiryMessage" rows="4" required maxlength="2000" placeholder="Let us know your preferred viewing schedule or questions..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
         </div>
         <button id="submitInquiryBtn" type="submit" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition">
           Submit Inquiry
@@ -214,12 +215,25 @@
     const APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw6Ft0Ml70zXCa_E2HGfkRoOdiMtUBFQtG6_s1mHom-wgImjlpK4zTiWQ1qeWp67cAh3Q/exec";
     const MESSENGER_USERNAME = "emjae2o";
 
+    const FORM_LOADED_AT = Date.now();
+    const SUBMIT_COOLDOWN_MS = 60000;
+    const FALLBACK_IMG = "https://placehold.co/800x500?text=No+Image";
+
     document.getElementById("year").textContent = new Date().getFullYear();
 
     let allProperties = [];
     let activeCategory = "All";
     let currentSlides = [];
     let currentSlideIndex = 0;
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function normalizeDriveImageUrl(url) {
       const trimmed = (url || "").trim();
@@ -228,6 +242,17 @@
       const queryMatch = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
       const fileId = (fileMatch && fileMatch[1]) || (queryMatch && queryMatch[1]);
       return fileId ? `https://lh3.googleusercontent.com/d/${fileId}` : trimmed;
+    }
+
+    function safeImageUrl(url) {
+      const trimmed = normalizeDriveImageUrl(url);
+      if (!trimmed) return FALLBACK_IMG;
+      try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === "https:" ? parsed.href : FALLBACK_IMG;
+      } catch {
+        return FALLBACK_IMG;
+      }
     }
 
     function copyAndOpenMessenger(text, url) {
@@ -244,7 +269,7 @@
 
     // Floating Messenger button with default pre-filled + auto-copy message
     const defaultMsg = "Hi Marry Jane Real Estate Property! I'd like to inquire about your available properties in Davao City.";
-    const defaultMessengerUrl = `https://m.me/${MESSENGER_USERNAME}?text=${encodeURIComponent(defaultMsg)}`;
+    const defaultMessengerUrl = `https://m.me/${encodeURIComponent(MESSENGER_USERNAME)}?text=${encodeURIComponent(defaultMsg)}`;
     const floatingBtn = document.getElementById("floatingMessengerBtn");
     floatingBtn.href = defaultMessengerUrl;
     floatingBtn.addEventListener("click", (e) => {
@@ -286,7 +311,7 @@
 
     function updateModalSlide() {
       if (!currentSlides.length) return;
-      document.getElementById("modalImage").src = currentSlides[currentSlideIndex];
+      document.getElementById("modalImage").src = safeImageUrl(currentSlides[currentSlideIndex]);
       const hasMultiple = currentSlides.length > 1;
       document.getElementById("prevSlideBtn").classList.toggle("hidden", !hasMultiple);
       document.getElementById("nextSlideBtn").classList.toggle("hidden", !hasMultiple);
@@ -297,8 +322,19 @@
       thumbContainer.classList.toggle("hidden", !hasMultiple);
       if (hasMultiple) {
         thumbContainer.innerHTML = currentSlides.map((url, idx) => `
-          <img src="${url}" onerror="this.src='https://placehold.co/160x120?text=No+Image'" onclick="currentSlideIndex=${idx}; updateModalSlide();" class="w-16 h-12 object-cover rounded-lg cursor-pointer border-2 transition flex-shrink-0 ${idx === currentSlideIndex ? 'border-emerald-600 opacity-100' : 'border-transparent opacity-60 hover:opacity-100'}" />
+          <img
+            src="${escapeHtml(safeImageUrl(url))}"
+            onerror="this.src='https://placehold.co/160x120?text=No+Image'"
+            data-slide-idx="${idx}"
+            class="thumb-slide w-16 h-12 object-cover rounded-lg cursor-pointer border-2 transition flex-shrink-0 ${idx === currentSlideIndex ? 'border-emerald-600 opacity-100' : 'border-transparent opacity-60 hover:opacity-100'}"
+          />
         `).join("");
+        thumbContainer.querySelectorAll(".thumb-slide").forEach(img => {
+          img.addEventListener("click", () => {
+            currentSlideIndex = Number(img.dataset.slideIdx);
+            updateModalSlide();
+          });
+        });
       }
     }
 
@@ -336,34 +372,38 @@
         if (p.beds > 0) specs.push(`${p.beds} Beds`);
         if (p.baths > 0) specs.push(`${p.baths} Baths`);
         if (p.area > 0) specs.push(`${p.area} sqm`);
-        const photoCount = [p.image, ...p.gallery].filter(Boolean).length;
+        const photoCount = [p.rawImage, ...p.gallery].filter(Boolean).length;
         return `
           <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
             <div class="relative h-52 bg-slate-200">
-              <img src="${p.image || 'https://placehold.co/800x500?text=No+Image'}" alt="${p.title}" onerror="this.src='https://placehold.co/800x500?text=No+Image'" class="w-full h-full object-cover" />
-              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-semibold ${statusBadgeClass(p.status)}">${p.status}</span>
-              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-semibold bg-white/90 text-slate-800">${p.category}</span>
+              <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)}" onerror="this.src='${FALLBACK_IMG}'" class="w-full h-full object-cover" />
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-semibold ${statusBadgeClass(p.status)}">${escapeHtml(p.status)}</span>
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-semibold bg-white/90 text-slate-800">${escapeHtml(p.category)}</span>
               ${photoCount > 1 ? `<span class="absolute bottom-3 right-3 px-2 py-0.5 rounded-full bg-black/60 text-white text-[11px] font-medium">${photoCount} photos</span>` : ""}
             </div>
             <div class="p-5 flex-1 flex flex-col">
-              <h3 class="font-bold text-slate-900 text-lg leading-snug">${p.title}</h3>
-              <p class="text-xs text-slate-500 mt-1">${p.location}</p>
-              <p class="text-xl font-extrabold text-emerald-700 mt-3">${formatPrice(p.price, p.category)}</p>
-              <p class="text-xs text-slate-600 mt-2">${specs.join(" • ")}</p>
-              <button onclick="openModal(${p.id})" class="mt-auto pt-4 w-full">
+              <h3 class="font-bold text-slate-900 text-lg leading-snug">${escapeHtml(p.title)}</h3>
+              <p class="text-xs text-slate-500 mt-1">${escapeHtml(p.location)}</p>
+              <p class="text-xl font-extrabold text-emerald-700 mt-3">${escapeHtml(formatPrice(p.price, p.category))}</p>
+              <p class="text-xs text-slate-600 mt-2">${escapeHtml(specs.join(" • "))}</p>
+              <button data-property-id="${p.id}" class="view-details-btn mt-auto pt-4 w-full">
                 <span class="block w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-emerald-600 transition">View Details</span>
               </button>
             </div>
           </article>
         `;
       }).join("");
+
+      grid.querySelectorAll(".view-details-btn").forEach(btn => {
+        btn.addEventListener("click", () => openModal(Number(btn.dataset.propertyId)));
+      });
     }
 
     function openModal(id) {
       const p = allProperties.find(item => item.id === id);
       if (!p) return;
       currentSlides = [p.image, ...p.gallery].filter(Boolean);
-      if (!currentSlides.length) currentSlides = ["https://placehold.co/800x500?text=No+Image"];
+      if (!currentSlides.length) currentSlides = [FALLBACK_IMG];
       currentSlideIndex = 0;
       updateModalSlide();
       document.getElementById("modalCategory").textContent = p.category;
@@ -374,14 +414,15 @@
       const statusEl = document.getElementById("modalStatus");
       statusEl.textContent = p.status;
       statusEl.className = `absolute bottom-4 left-4 px-3 py-1 rounded-full text-xs font-semibold ${statusBadgeClass(p.status)}`;
+
       const specs = [];
-      if (p.beds > 0) specs.push(`<span><strong>${p.beds}</strong> Beds</span>`);
-      if (p.baths > 0) specs.push(`<span><strong>${p.baths}</strong> Baths</span>`);
-      if (p.area > 0) specs.push(`<span><strong>${p.area}</strong> sqm</span>`);
+      if (p.beds > 0) specs.push(`<span><strong>${escapeHtml(p.beds)}</strong> Beds</span>`);
+      if (p.baths > 0) specs.push(`<span><strong>${escapeHtml(p.baths)}</strong> Baths</span>`);
+      if (p.area > 0) specs.push(`<span><strong>${escapeHtml(p.area)}</strong> sqm</span>`);
       document.getElementById("modalSpecs").innerHTML = specs.join("");
 
       const plainMessage = `Hi Marry Jane Real Estate Property! I'm interested in: ${p.title} (${formatPrice(p.price, p.category)}) in ${p.location}. Is this still available?`;
-      const messengerUrl = `https://m.me/${MESSENGER_USERNAME}?text=${encodeURIComponent(plainMessage)}`;
+      const messengerUrl = `https://m.me/${encodeURIComponent(MESSENGER_USERNAME)}?text=${encodeURIComponent(plainMessage)}`;
       const msgBtn = document.getElementById("modalMessengerBtn");
       msgBtn.href = messengerUrl;
       msgBtn.onclick = (e) => {
@@ -416,19 +457,28 @@
     document.getElementById("inquiryForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const form = e.target;
-      if (form.website.value) return; // honeypot triggered
-
       const btn = document.getElementById("submitInquiryBtn");
       const successEl = document.getElementById("formSuccess");
       const errorEl = document.getElementById("formError");
       successEl.classList.add("hidden");
       errorEl.classList.add("hidden");
 
+      const elapsed = Date.now() - FORM_LOADED_AT;
+      const lastSubmit = Number(localStorage.getItem("mj_last_inquiry_ts") || 0);
+      if (form.website.value || elapsed < 2500) return;
+
+      if (Date.now() - lastSubmit < SUBMIT_COOLDOWN_MS) {
+        errorEl.textContent = "Please wait a moment before sending another inquiry.";
+        errorEl.classList.remove("hidden");
+        return;
+      }
+
       const payload = {
         fullName: document.getElementById("inquiryName").value.trim(),
         contact: document.getElementById("inquiryContact").value.trim(),
         property: document.getElementById("inquiryProperty").value.trim(),
-        message: document.getElementById("inquiryMessage").value.trim()
+        message: document.getElementById("inquiryMessage").value.trim(),
+        website: form.website.value
       };
 
       btn.disabled = true;
@@ -440,10 +490,12 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
+        localStorage.setItem("mj_last_inquiry_ts", String(Date.now()));
         form.reset();
         successEl.classList.remove("hidden");
       } catch (err) {
         console.error("Inquiry submit failed:", err);
+        errorEl.textContent = "Could not send your inquiry right now. Please try again or use Chat on Messenger.";
         errorEl.classList.remove("hidden");
       } finally {
         btn.disabled = false;
@@ -461,22 +513,24 @@
         allProperties = rows.slice(1).map((row, idx) => {
           const item = {};
           headers.forEach((h, i) => item[h.trim()] = row[i] || "");
+          const rawImage = (item.Image_URL || "").trim();
           return {
             id: Number(item.ID) || idx + 1,
-            title: item.Title,
-            category: item.Category,
-            status: item.Status || "Available",
+            title: String(item.Title || ""),
+            category: String(item.Category || ""),
+            status: String(item.Status || "Available"),
             price: Number((item.Price || "0").replace(/[^0-9.-]+/g, "")),
-            location: item.Location,
+            location: String(item.Location || ""),
             beds: Number(item.Beds) || 0,
             baths: Number(item.Baths) || 0,
             area: Number(item.Area_SQM) || 0,
-            image: normalizeDriveImageUrl(item.Image_URL),
+            rawImage,
+            image: safeImageUrl(rawImage),
             gallery: (item.Gallery_URLs || "")
               .split(/[\n,;]+/)
-              .map(u => normalizeDriveImageUrl(u))
-              .filter(Boolean),
-            description: item.Description
+              .map(u => safeImageUrl(u))
+              .filter(u => u && u !== FALLBACK_IMG),
+            description: String(item.Description || "")
           };
         });
         document.getElementById("loadingState").classList.add("hidden");
